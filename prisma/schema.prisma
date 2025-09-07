@@ -1,0 +1,81 @@
+model Provider {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  websiteUrl   String?
+  logoUrl      String?
+  countryCode  String?   // ISO 3166-1 alpha-2
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  courses      Course[]
+}
+
+model Course {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  subtitle        String?
+  descriptionMd   String   // store markdown
+  level           CourseLevel
+  durationWeeks   Int?
+  deliveryMode    DeliveryMode
+  city            String?
+  countryCode     String?
+  language        String?
+  tuitionCurrency String?
+  tuitionAmount   Int?
+  startDate       DateTime?
+  applicationUrl  String?
+  heroImageUrl    String?
+  providerId      String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  tags            TagOnCourse[]
+  sponsorships    Sponsorship[]
+  metrics         CourseMetric?
+}
+
+enum CourseLevel { BEGINNER INTERMEDIATE ADVANCED }
+
+enum DeliveryMode { ONLINE ON_CAMPUS HYBRID }
+
+model Tag {
+  id       String @id @default(cuid())
+  name     String @unique
+  slug     String @unique
+  courses  TagOnCourse[]
+}
+
+model TagOnCourse {
+  courseId String
+  tagId    String
+  taggedAt DateTime @default(now())
+  @@id([courseId, tagId])
+}
+
+model Sponsorship {
+  id              String   @id @default(cuid())
+  courseId        String
+  placement       Placement
+  rankBoost       Int
+  budgetCents     Int
+  cpmCents        Int
+  cpcCents        Int?
+  startAt         DateTime
+  endAt           DateTime
+  isActive        Boolean  @default(true)
+  disclosureLabel String   @default("Sponsored")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum Placement { LISTING COURSE_SHOW_RELATED SEARCH_TOP }
+
+model CourseMetric {
+  courseId      String   @id
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  inquiries     Int      @default(0)
+  lastSeenAt    DateTime @default(now())
+  lastClickedAt DateTime?
+}
